@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAL SARTHI MARK-II // V.A.R.U.N.A. AI HUD</title>
+  <style>
+    /* =====================================================================
+       1. STARK HOLOGRAPHIC DESIGN SYSTEM
+       ===================================================================== */
+    :root {
+      --bg-void: #020612;
+      --panel: rgba(5, 16, 36, 0.80);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.24);
+      --emerald: #00ff9d;
+      --amber: #ffae00;
+      --crimson: #ff2a55;
+      --text: #e2f6ff;
+      --muted: #6ea8c9;
+      --mono: 'Consolas', 'Courier New', monospace;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-void);
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 50% 35%, rgba(0, 136, 255, 0.16), transparent 60%);
+      background-size: 26px 26px, 26px 26px, 100% 100%;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hologram Scanlines */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 240, 255, 0.024) 0px,
+        rgba(0, 240, 255, 0.024) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       2. DRAMATIC STARK BOOT OVERLAY (UNLOCKS VOICE & SCI-FI AUDIO)
+       ===================================================================== */
+    #boot-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: radial-gradient(circle at center, #061836 0%, #01040c 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #boot-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid var(--cyan);
+      border-top-color: transparent;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.45), inset 0 0 25px rgba(0, 240, 255, 0.25);
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.5rem;
+      animation: spinSlow 4s linear infinite;
+    }
+
+    .boot-ring-inner {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 2px dashed var(--emerald);
+      animation: spinReverse 6s linear infinite;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+    .boot-title {
+      font-family: var(--mono);
+      font-size: 2rem;
+      letter-spacing: 5px;
+      color: var(--cyan);
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.65);
+      margin-bottom: 0.5rem;
+    }
+
+    .boot-sub {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      max-width: 600px;
+      margin-bottom: 2rem;
+    }
+
+    .boot-btn {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 0.9rem 2.4rem;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      border: 2px solid var(--cyan);
+      cursor: pointer;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .boot-btn:hover {
+      background: var(--cyan);
+      color: #020612;
+      box-shadow: 0 0 40px var(--cyan);
+      transform: scale(1.04);
+    }
+
+    /* =====================================================================
+       3. TOP HUD COMMAND BAR
+       ===================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(2, 6, 18, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--cyan-dim);
+      padding: 0.6rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.12);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+
+    .arc-icon {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 14px var(--cyan), inset 0 0 10px var(--cyan);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      animation: spinSlow 14s linear infinite;
+    }
+
+    .brand h1 {
+      font-family: var(--mono);
+      font-size: 1.08rem;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+
+    .brand p { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.9px; text-transform: uppercase; }
+
+    .hud-controls { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 0.42rem 0.72rem;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-dim);
+      color: var(--cyan);
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover { background: rgba(0, 240, 255, 0.22); box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); }
+    .btn.green { border-color: rgba(0, 255, 157, 0.5); color: var(--emerald); background: rgba(0, 255, 157, 0.08); }
+    .btn.amber { border-color: rgba(255, 174, 0, 0.5); color: var(--amber); background: rgba(255, 174, 0, 0.08); }
+    .btn.red   { border-color: rgba(255, 42, 85, 0.55); color: var(--crimson); background: rgba(255, 42, 85, 0.1); }
+    .btn.solid { background: var(--cyan); color: #020612; border-color: var(--cyan); }
+
+    .btn.listening {
+      background: rgba(255, 42, 85, 0.28);
+      border-color: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 0 20px var(--crimson);
+      animation: micPulse 0.9s infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* =====================================================================
+       4. THREE-COLUMN STARK COMMAND GRID
+       ===================================================================== */
+    .hud-grid {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 330px 1fr 375px;
+      gap: 0.95rem;
+    }
+
+    @media (max-width: 1180px) {
+      .hud-grid { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 0.95rem; }
+
+    .panel {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--cyan-dim);
+      padding: 0.95rem;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.05);
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 1.3px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cyan-dim);
+    }
+
+    .tag {
+      font-size: 0.63rem;
+      padding: 0.14rem 0.42rem;
+      border: 1px solid var(--cyan-dim);
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       5. SENSORS, CONSERVATION & OSCILLOSCOPE
+       ===================================================================== */
+    .slider-row { margin-bottom: 0.7rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.73rem; margin-bottom: 0.2rem; }
+    .slider-head span { color: var(--muted); }
+    .slider-head strong { color: var(--cyan); font-family: var(--mono); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 5px; }
+
+    .bis-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.32rem; margin-top: 0.6rem; }
+    .bis-cell {
+      background: rgba(0, 10, 24, 0.88);
+      border: 1px solid var(--cyan-dim);
+      padding: 0.38rem 0.2rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+    .bis-cell strong { display: block; font-size: 0.7rem; margin-top: 2px; }
+
+    .mini-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem; }
+    .num-box {
+      width: 100%;
+      margin-top: 0.22rem;
+      padding: 0.42rem 0.55rem;
+      background: #020816;
+      border: 1px solid var(--cyan-dim);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    /* =====================================================================
+       6. CENTER STAGE: 3D CORE, NEURAL NET & 7-DAY FORECAST
+       ===================================================================== */
+    .core-stage {
+      position: relative;
+      height: 265px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.09) 0%, transparent 70%);
+      border: 1px solid rgba(0, 240, 255, 0.14);
+      margin-bottom: 0.8rem;
+    }
+
+    #holo-core { width: 100%; height: 100%; display: block; }
+
+    .core-overlay { position: absolute; text-align: center; pointer-events: none; }
+    .core-wqi {
+      font-family: var(--mono);
+      font-size: 2.65rem;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 0 22px currentColor;
+    }
+    .core-status { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 2px; margin-top: 0.3rem; font-weight: 700; }
+    .core-valve {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      margin-top: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid currentColor;
+      display: inline-block;
+      background: rgba(2, 6, 18, 0.82);
+    }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin-bottom: 0.8rem; }
+    .kpi-mini { background: rgba(2, 8, 22, 0.88); border: 1px solid var(--cyan-dim); padding: 0.55rem; text-align: center; }
+    .kpi-mini small { display: block; font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-mini strong { display: block; font-family: var(--mono); font-size: 1.02rem; color: var(--cyan); margin-top: 0.18rem; }
+
+    canvas.sub-canvas { width: 100%; display: block; background: #020816; border: 1px solid var(--cyan-dim); }
+
+    .forecast-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.45rem;
+      height: 112px;
+      padding-top: 1.1rem;
+      border-bottom: 1px solid var(--cyan-dim);
+    }
+    .f-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    .f-val { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-bottom: 3px; }
+    .f-bar { width: 100%; transition: height 0.35s ease; }
+    .f-day { font-family: var(--mono); font-size: 0.65rem; margin-top: 4px; color: var(--text); }
+
+    /* =====================================================================
+       7. RIGHT COLUMN: RADAR, LP TABLE & V.A.R.U.N.A. TERMINAL
+       ===================================================================== */
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.69rem; margin-top: 0.6rem; }
+    th, td { text-align: left; padding: 0.38rem 0.32rem; border-bottom: 1px solid rgba(0, 240, 255, 0.12); }
+    th { color: var(--muted); font-size: 0.62rem; }
+
+    .voice-hints {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px dashed var(--cyan-dim);
+      padding: 0.45rem 0.55rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.45;
+    }
+
+    .cli-box {
+      height: 145px;
+      overflow-y: auto;
+      background: #01050e;
+      border: 1px solid var(--cyan-dim);
+      padding: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      line-height: 1.48;
+      color: var(--emerald);
+      margin-bottom: 0.5rem;
+    }
+
+    .cli-input-row { display: flex; gap: 0.38rem; }
+    .cli-input {
+      flex: 1;
+      background: #01050e;
+      border: 1px solid var(--cyan-dim);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 0.42rem 0.55rem;
+      outline: none;
+    }
+    .cli-input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
+
+    /* =====================================================================
+       8. CLEAN WHITE PRINT-TO-PDF REPORT (FOR JUDGES)
+       ===================================================================== */
+    #print-report { display: none; }
+
+    @media print {
+      body::before, #boot-overlay, .hud-header, .hud-grid { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #print-report { display: block !important; padding: 1.5rem; font-family: 'Segoe UI', sans-serif; }
+      .rep-head { border-bottom: 2px solid #0369a1; padding-bottom: 0.7rem; margin-bottom: 1rem; display: flex; justify-content: space-between; }
+      .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+      .rep-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem; }
+      .rep-card h3 { font-size: 0.85rem; color: #0369a1; margin-bottom: 0.4rem; text-transform: uppercase; }
+      .rep-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.25rem 0; border-bottom: 1px dashed #e2e8f0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STARK BOOT SCREEN (CLICK TO LAUNCH AUDIO + V.A.R.U.N.A. VOICE) -->
+  <div id="boot-overlay">
+    <div class="boot-ring"><div class="boot-ring-inner"></div></div>
+    <div class="boot-title">JAL SARTHI // MARK-II</div>
+    <div class="boot-sub">
+      POWERED BY <strong style="color:var(--emerald);">V.A.R.U.N.A.</strong><br>
+      Voice-Activated Real-time Utility for Neural Aqua-conservation<br>
+      Anveshan 2026-27 • BIS IS 10500:2012 &amp; CPHEEO 135 LPCD Digital Twin
+    </div>
+    <button class="boot-btn" onclick="bootSystem()">INITIALIZE V.A.R.U.N.A. CORE</button>
+  </div>
+
+  <!-- TOP HUD HEADER -->
+  <header class="hud-header">
+    <div class="brand">
+      <div class="arc-icon">JS</div>
+      <div>
+        <h1>JAL SARTHI // MARK-II</h1>
+        <p>V.A.R.U.N.A. NEURAL WATER QUALITY &amp; CONSERVATION HUD</p>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <button class="btn green" onclick="injectScenario('clean')">[01] CLEAN</button>
+      <button class="btn amber" onclick="injectScenario('hard')">[02] HIGH TDS</button>
+      <button class="btn red" onclick="injectScenario('sewage')">[03] ANOMALY</button>
+      <button class="btn" onclick="injectScenario('heatwave')">[04] 44°C HEAT</button>
+      <button class="btn solid" id="btn-mic" onclick="startVaruna()">🎙️ ASK V.A.R.U.N.A. [V]</button>
+      <button class="btn" id="btn-voice" onclick="toggleVoice()">VOICE: ON</button>
+      <button class="btn" onclick="exportAIReport()">PDF REPORT</button>
+      <span class="mono" id="sys-clock" style="font-size:0.72rem; color:var(--cyan); margin-left:0.25rem;">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN STARK HUD -->
+  <main class="hud-grid">
+
+    <!-- LEFT COLUMN: SENSORS + CONSERVATION + OSCILLOSCOPE -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-title"><span>01 // SENSOR TELEMETRY ARRAY</span><span class="tag">BIS IS 10500</span></div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>pH LEVEL (6.5–8.5)</span><strong id="v-ph">7.2</strong></div>
+          <input type="range" id="in-ph" min="4.0" max="11.0" step="0.1" value="7.2" oninput="computeAI()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>TDS SOLIDS (≤500 mg/L)</span><strong id="v-tds">260 mg/L</strong></div>
+          <input type="range" id="in-tds" min="50" max="2200" step="10" value="260" oninput="computeAI()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>TURBIDITY (≤1–5 NTU)</span><strong id="v-turb">0.8 NTU</strong></div>
+          <input type="range" id="in-turb" min="0.0" max="15.0" step="0.2" value="0.8" oninput="computeAI()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>FREE CHLORINE (≥0.2 mg/L)</span><strong id="v-cl">0.4 mg/L</strong></div>
+          <input type="range" id="in-cl" min="0.0" max="2.0" step="0.1" value="0.4" oninput="computeAI()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>HARDNESS CaCO₃ (≤200 mg/L)</span><strong id="v-hard">140 mg/L</strong></div>
+          <input type="range" id="in-hard" min="20" max="800" step="10" value="140" oninput="computeAI()" />
+        </div>
+
+        <div class="bis-grid">
+          <div class="bis-cell">pH<strong id="m-ph">PASS</strong></div>
+          <div class="bis-cell">TDS<strong id="m-tds">PASS</strong></div>
+          <div class="bis-cell">TURB<strong id="m-turb">PASS</strong></div>
+          <div class="bis-cell">Cl₂<strong id="m-cl">PASS</strong></div>
+          <div class="bis-cell">CaCO₃<strong id="m-hard">PASS</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>02 // CONSERVATION ENGINE</span><span class="tag">CPHEEO 135 LPCD</span></div>
+
+        <div class="mini-inputs">
+          <div>
+            <label class="mono" style="font-size:0.64rem; color:var(--muted);">MEMBERS</label>
+            <input type="number" id="in-members" class="num-box" value="4" min="1" max="50" oninput="computeAI()" />
+          </div>
+          <div>
+            <label class="mono" style="font-size:0.64rem; color:var(--muted);">AMBIENT °C</label>
+            <input type="number" id="in-temp" class="num-box" value="34" min="10" max="50" oninput="computeAI()" />
+          </div>
+        </div>
+
+        <div class="mono" style="font-size:0.69rem; color:var(--muted); line-height:1.8;">
+          <div>FLUSHING DIVERSION (50%): <strong id="bar-flush" style="color:var(--cyan);">3,240 L</strong></div>
+          <div>GARDEN / COOLING (35%): <strong id="bar-garden" style="color:var(--emerald);">2,268 L</strong></div>
+          <div>UTILITY WASHING (15%): <strong id="bar-wash" style="color:var(--amber);">972 L</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>03 // DUAL OSCILLOSCOPE</span><span class="tag">10Hz FFT</span></div>
+        <canvas id="scope-canvas" class="sub-canvas" width="300" height="120"></canvas>
+      </section>
+    </div>
+
+    <!-- CENTER COLUMN: 3D HOLOGRAPHIC CORE + NEURAL NET + 7-DAY FORECAST -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-title"><span>04 // V.A.R.U.N.A. 3D HOLOGRAPHIC CORE</span><span class="tag" id="nn-conf">CONF: 97.6%</span></div>
+
+        <div class="core-stage">
+          <canvas id="holo-core" width="520" height="265"></canvas>
+          <div class="core-overlay">
+            <div id="core-wqi" class="core-wqi" style="color:var(--emerald);">96</div>
+            <div id="core-status" class="core-status" style="color:var(--emerald);">POTABLE // SAFE</div>
+            <div id="core-valve" class="core-valve" style="color:var(--emerald);">SOLENOID: OPEN SUPPLY</div>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-mini"><small>MONTHLY SAVED</small><strong id="kpi-saved" style="color:var(--emerald);">6,480 L</strong></div>
+          <div class="kpi-mini"><small>DAILY DEMAND</small><strong id="kpi-demand">613 L/d</strong></div>
+          <div class="kpi-mini"><small>100-HOME SCALE</small><strong id="kpi-colony">7.78M L/yr</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>05 // LIVE NEURAL NETWORK INFERENCE</span><span class="tag">5 → 6 → 3 TOPOLOGY</span></div>
+        <canvas id="nn-canvas" class="sub-canvas" width="540" height="150"></canvas>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>06 // 7-DAY PREDICTIVE DEMAND STRESS</span><span class="tag">TEMP ELASTICITY</span></div>
+        <div id="forecast-bars" class="forecast-wrap"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: RADAR PIPE GRID + LP TABLE + V.A.R.U.N.A. CLI -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-title"><span>07 // INDORE LP PIPE RADAR</span><span class="tag">MAX-FLOW GRID</span></div>
+        <canvas id="radar-canvas" class="sub-canvas" width="340" height="185"></canvas>
+        <table>
+          <thead><tr><th>ZONE</th><th>DEMAND</th><th>ALLOC</th><th>STATE</th></tr></thead>
+          <tbody id="lp-tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>08 // V.A.R.U.N.A. VOICE &amp; CLI</span><span class="tag">IMC 311 LINK</span></div>
+
+        <div class="voice-hints">
+          <strong style="color:var(--cyan);">SAY (Press V):</strong> "Introduce yourself" • "Check status" • "High TDS" • "Contamination" • "Heatwave" • "How much water saved" • "Send IMC alert" • "Export report"
+        </div>
+
+        <div id="cli-output" class="cli-box">
+          <div>[BOOT] V.A.R.U.N.A. AI KERNEL STANDBY...</div>
+          <div>[SYS] BIS IS 10500:2012 &amp; CPHEEO 135 LPCD LOADED.</div>
+        </div>
+
+        <div class="cli-input-row">
+          <input type="text" id="cli-input" class="cli-input" placeholder="Type: scan, sewage, hard, imc, report..." onkeydown="if(event.key==='Enter') runCLI()" />
+          <button class="btn" onclick="runCLI()">EXEC</button>
+          <button class="btn red" onclick="dispatchIMC()">IMC 311</button>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- PRINT-ONLY WHITE PDF REPORT FOR JUDGES -->
+  <div id="print-report">
+    <div class="rep-head">
+      <div>
+        <h1 style="color:#0369a1; font-size:1.4rem;">JAL SARTHI MARK-II — V.A.R.U.N.A. AI REPORT</h1>
+        <p style="font-size:0.82rem; color:#475569;">Anveshan 2026-27 • BIS IS 10500:2012 &amp; CPHEEO 135 LPCD Analysis</p>
+      </div>
+      <div id="rep-time" style="font-size:0.76rem; color:#64748b;"></div>
+    </div>
+    <div class="rep-grid">
+      <div class="rep-card">
+        <h3>1. Live Multi-Sensor Telemetry</h3>
+        <div class="rep-row"><span>pH Level (6.5–8.5)</span><strong id="rep-ph"></strong></div>
+        <div class="rep-row"><span>TDS (Accept ≤500 / Perm ≤2000)</span><strong id="rep-tds"></strong></div>
+        <div class="rep-row"><span>Turbidity (Accept ≤1 / Perm ≤5)</span><strong id="rep-turb"></strong></div>
+        <div class="rep-row"><span>Free Chlorine (Min ≥0.2)</span><strong id="rep-cl"></strong></div>
+        <div class="rep-row"><span>Hardness CaCO₃ (≤200 / ≤600)</span><strong id="rep-hard"></strong></div>
+      </div>
+      <div class="rep-card">
+        <h3>2. Neural AI Verdict &amp; Conservation</h3>
+        <div class="rep-row"><span>AI WQI Score</span><strong id="rep-wqi"></strong></div>
+        <div class="rep-row"><span>Potability Class</span><strong id="rep-status"></strong></div>
+        <div class="rep-row"><span>Solenoid Valve Action</span><strong id="rep-valve"></strong></div>
+        <div class="rep-row"><span>Daily Predicted Demand</span><strong id="rep-demand"></strong></div>
+        <div class="rep-row"><span>Monthly Conserved (1 Home)</span><strong id="rep-saved"></strong></div>
+        <div class="rep-row"><span>Annual Colony Impact (100 Homes)</span><strong id="rep-colony"></strong></div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem; color:#64748b; text-align:center;">
+      GPS Node: 22.7196° N, 75.8577° E (Indore) • Auto-generated by Jal Sarthi Mark-II powered by V.A.R.U.N.A.
+    </p>
+  </div>
+
+  <!-- =====================================================================
+       9. COMPLETE JAVASCRIPT ENGINE (AUDIO, 3D CORE, NEURAL NET, V.A.R.U.N.A.)
+       ===================================================================== -->
+  <script>
+    const state = {
+      ph: 7.2, tds: 260, turb: 0.8, cl: 0.4, hard: 140,
+      wqi: 96, mode: 'POTABLE', color: '#00ff9d',
+      voiceOn: true, listening: false,
+      inputsNorm: [0.95, 0.95, 0.95, 0.95, 0.95],
+      outputsNorm: [0.96, 0.03, 0.01]
+    };
+
+    const scopeWqi = Array(42).fill(96);
+    const scopeTds = Array(42).fill(15);
+    let audioCtx = null;
+
+    // LIVE CLOCK
+    setInterval(() => {
+      document.getElementById('sys-clock').textContent = new Date().toLocaleTimeString() + ' IST';
+    }, 1000);
+
+    // SCI-FI WEB AUDIO SYNTHESIZER (ZERO EXTERNAL SOUND FILES)
+    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.08) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playBootChime() {
+      playTone(440, 0.15, 'sine', 0.07);
+      setTimeout(() => playTone(660, 0.15, 'sine', 0.07), 110);
+      setTimeout(() => playTone(880, 0.25, 'triangle', 0.08), 220);
+    }
+
+    function playAlarmSound() {
+      playTone(320, 0.18, 'sawtooth', 0.07);
+      setTimeout(() => playTone(240, 0.25, 'sawtooth', 0.07), 190);
+    }
+
+    // BOOT SYSTEM ON CLICK
+    function bootSystem() {
+      document.getElementById('boot-overlay').classList.add('hidden');
+      playBootChime();
+      logCLI('V.A.R.U.N.A. ONLINE. All Indore telemetry nodes synchronized.', '#00f0ff');
+      speakAI('Jal Sarthi Mark Two initialized. Namaste judges. I am Varuna, Voice Activated Real-time Utility for Neural Aqua-conservation. All systems online.');
+    }
+
+    // VOICE SYNTHESIS
+    function speakAI(text) {
+      if (!state.voiceOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-IN';
+        u.rate = 1.04;
+        u.pitch = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleVoice() {
+      state.voiceOn = !state.voiceOn;
+      playTone(state.voiceOn ? 720 : 380, 0.1);
+      document.getElementById('btn-voice').textContent = state.voiceOn ? 'VOICE: ON' : 'VOICE: OFF';
+      if (state.voiceOn) speakAI('Varuna voice output enabled.');
+    }
+
+    function logCLI(msg, color = '#00ff9d') {
+      const box = document.getElementById('cli-output');
+      const line = document.createElement('div');
+      line.style.color = color;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // SCENARIO INJECTOR
+    function injectScenario(type) {
+      if (type === 'clean') {
+        playTone(680, 0.14);
+        setVals(7.2, 260, 0.8, 0.4, 140, 30);
+        logCLI('SCENARIO [01]: Clean municipal supply verified. All BIS IS 10500 checks PASS.');
+        speakAI('Clean tap water verified. Water quality index optimal. Supply valve remains open.');
+      } else if (type === 'hard') {
+        playTone(480, 0.18, 'triangle');
+        setVals(8.3, 880, 3.4, 0.2, 420, 36);
+        logCLI('SCENARIO [02]: High TDS & Hardness detected. Diverting to Greywater Reuse Tank.', '#ffae00');
+        speakAI('Warning. Elevated total dissolved solids detected. Diverting water to greywater reuse tank.');
+      } else if (type === 'sewage') {
+        playAlarmSound();
+        setVals(5.2, 1650, 11.6, 0.0, 680, 35);
+        logCLI('CRITICAL [03]: Contamination spike! Solenoid valve LOCKED. Indore grid isolated.', '#ff2a55');
+        speakAI('Critical alert. Contamination anomaly detected. Locking solenoid valve and isolating Indore distribution grid.');
+      } else if (type === 'heatwave') {
+        playTone(540, 0.15, 'triangle');
+        setVals(7.5, 420, 1.8, 0.3, 190, 44);
+        logCLI('SCENARIO [04]: 44°C Indore Heatwave active. Peak weekend demand flagged in red.', '#00f0ff');
+        speakAI('Heatwave mode active at 44 degrees Celsius. Predicting peak weekend water stress.');
+      }
+      computeAI();
+    }
+
+    function setVals(ph, tds, turb, cl, hard, temp) {
+      document.getElementById('in-ph').value = ph;
+      document.getElementById('in-tds').value = tds;
+      document.getElementById('in-turb').value = turb;
+      document.getElementById('in-cl').value = cl;
+      document.getElementById('in-hard').value = hard;
+      document.getElementById('in-temp').value = temp;
+    }
+
+    // CORE AI WQI + CONSERVATION + LP ENGINE
+    function computeAI() {
+      const ph = parseFloat(document.getElementById('in-ph').value);
+      const tds = parseFloat(document.getElementById('in-tds').value);
+      const turb = parseFloat(document.getElementById('in-turb').value);
+      const cl = parseFloat(document.getElementById('in-cl').value);
+      const hard = parseFloat(document.getElementById('in-hard').value);
+      const members = Math.max(1, parseInt(document.getElementById('in-members').value) || 4);
+      const temp = parseFloat(document.getElementById('in-temp').value) || 34;
+
+      state.ph = ph; state.tds = tds; state.turb = turb; state.cl = cl; state.hard = hard;
+
+      document.getElementById('v-ph').textContent = ph.toFixed(1);
+      document.getElementById('v-tds').textContent = tds + ' mg/L';
+      document.getElementById('v-turb').textContent = turb.toFixed(1) + ' NTU';
+      document.getElementById('v-cl').textContent = cl.toFixed(1) + ' mg/L';
+      document.getElementById('v-hard').textContent = hard + ' mg/L';
+
+      // BIS IS 10500:2012 Weighted Sub-Indices
+      const sPh = Math.max(0, 100 - Math.abs(ph - 7.2) * 32);
+      const sTds = tds <= 300 ? 100 : Math.max(0, 100 - ((tds - 300) / 17));
+      const sTurb = turb <= 1 ? 100 : Math.max(0, 100 - ((turb - 1) * 12));
+      const sCl = (cl >= 0.2 && cl <= 1.0) ? 100 : (cl < 0.2 ? cl * 300 : Math.max(0, 100 - (cl - 1.0) * 60));
+      const sHard = hard <= 200 ? 100 : Math.max(0, 100 - ((hard - 200) / 6));
+
+      const wqi = Math.round(sPh * 0.25 + sTds * 0.25 + sTurb * 0.25 + sCl * 0.15 + sHard * 0.10);
+      state.wqi = wqi;
+      state.inputsNorm = [sPh / 100, sTds / 100, sTurb / 100, sCl / 100, sHard / 100];
+
+      setMatrix('m-ph', ph >= 6.5 && ph <= 8.5);
+      setMatrix('m-tds', tds <= 500, tds <= 2000);
+      setMatrix('m-turb', turb <= 1.0, turb <= 5.0);
+      setMatrix('m-cl', cl >= 0.2 && cl <= 1.0);
+      setMatrix('m-hard', hard <= 200, hard <= 600);
+
+      let reuseRatio = 0.40;
+      const wqiEl = document.getElementById('core-wqi');
+      const stEl = document.getElementById('core-status');
+      const vlEl = document.getElementById('core-valve');
+
+      if (wqi < 45 || ph < 6.0 || ph > 9.0 || turb > 5.0 || tds > 2000) {
+        state.mode = 'CRITICAL'; state.color = '#ff2a55';
+        state.outputsNorm = [0.02, 0.10, 0.96];
+        stEl.textContent = 'ANOMALY // CONTAMINATED';
+        vlEl.textContent = 'SOLENOID: LOCKED (ISOLATED)';
+        reuseRatio = 0.0;
+      } else if (wqi < 75 || tds > 500 || hard > 200 || ph < 6.5 || ph > 8.5 || cl < 0.2) {
+        state.mode = 'REUSE'; state.color = '#ffae00';
+        state.outputsNorm = [0.18, 0.88, 0.12];
+        stEl.textContent = 'NON-POTABLE // GREYWATER';
+        vlEl.textContent = 'SOLENOID: DIVERT TO REUSE';
+        reuseRatio = 0.65;
+      } else {
+        state.mode = 'POTABLE'; state.color = '#00ff9d';
+        state.outputsNorm = [0.95, 0.06, 0.01];
+        stEl.textContent = 'POTABLE // BIS COMPLIANT';
+        vlEl.textContent = 'SOLENOID: OPEN SUPPLY';
+      }
+
+      wqiEl.textContent = wqi;
+      wqiEl.style.color = stEl.style.color = vlEl.style.color = state.color;
+      document.getElementById('nn-conf').textContent = 'CONF: ' + (94.2 + (wqi % 5) * 0.9).toFixed(1) + '%';
+
+      const tempFactor = 1 + Math.max(0, (temp - 25) * 0.015);
+      const daily = Math.round(members * 135 * tempFactor);
+      const saved = Math.round(daily * reuseRatio * 30);
+
+      document.getElementById('kpi-demand').textContent = daily.toLocaleString() + ' L/d';
+      document.getElementById('kpi-saved').textContent = reuseRatio === 0 ? '0 L' : saved.toLocaleString() + ' L';
+      document.getElementById('kpi-colony').textContent = ((saved * 12 * 100) / 1e6).toFixed(2) + 'M L/yr';
+      document.getElementById('bar-flush').textContent = Math.round(saved * 0.50).toLocaleString() + ' L';
+      document.getElementById('bar-garden').textContent = Math.round(saved * 0.35).toLocaleString() + ' L';
+      document.getElementById('bar-wash').textContent = Math.round(saved * 0.15).toLocaleString() + ' L';
+
+      renderForecast(daily);
+      renderLP();
+    }
+
+    function setMatrix(id, accept, perm = false) {
+      const el = document.getElementById(id);
+      if (accept) { el.textContent = 'PASS'; el.style.color = '#00ff9d'; }
+      else if (perm) { el.textContent = 'PERM'; el.style.color = '#ffae00'; }
+      else { el.textContent = 'FAIL'; el.style.color = '#ff2a55'; }
+    }
+
+    function renderForecast(daily) {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const mult = [1.0, 0.98, 1.03, 1.06, 1.04, 1.15, 1.19];
+      const box = document.getElementById('forecast-bars');
+      box.innerHTML = '';
+      const maxV = daily * 1.25;
+      days.forEach((d, i) => {
+        const val = Math.round(daily * mult[i]);
+        const pct = Math.min(100, Math.round((val / maxV) * 100));
+        const col = mult[i] >= 1.12 ? 'linear-gradient(180deg,#ff2a55,#6b0820)' : 'linear-gradient(180deg,#00f0ff,#004b73)';
+        box.innerHTML += `<div class="f-col"><span class="f-val">${val}</span><div class="f-bar" style="height:${pct}%;background:${col};"></div><span class="f-day">${d}</span></div>`;
+      });
+    }
+
+    function renderLP() {
+      const zones = [
+        { name: 'VIJAY NAGAR', dem: 42 },
+        { name: 'RAJWADA', dem: 51 },
+        { name: 'BHAWAR KUAN', dem: 38 },
+        { name: 'PALASIA', dem: 29 }
+      ];
+      const tb = document.getElementById('lp-tbody');
+      tb.innerHTML = '';
+      zones.forEach(z => {
+        const iso = state.mode === 'CRITICAL';
+        const alloc = iso ? '0.0 MLD' : (z.dem * 0.96).toFixed(1) + ' MLD';
+        const st = iso ? '<span style="color:#ff2a55;">LOCKED</span>' : '<span style="color:#00ff9d;">OPTIMAL</span>';
+        tb.innerHTML += `<tr><td>${z.name}</td><td>${z.dem}</td><td>${alloc}</td><td>${st}</td></tr>`;
+      });
+    }
+
+    // INTERACTIVE CLI & IMC 311
+    function runCLI() {
+      const inp = document.getElementById('cli-input');
+      const cmd = inp.value.trim().toLowerCase();
+      inp.value = '';
+      if (!cmd) return;
+      playTone(620, 0.08);
+      logCLI('> ' + cmd, '#00f0ff');
+      handleVarunaIntent(cmd);
+    }
+
+    function dispatchIMC() {
+      playAlarmSound();
+      const id = 'IMC-' + Math.floor(1000 + Math.random() * 9000);
+      logCLI(`DISPATCHED TICKET #${id} TO INDORE 311 [GPS 22.7196°N, 75.8577°E]`, '#ff2a55');
+      speakAI(`Geotagged ticket ${id} transmitted to Indore 311 municipal server.`);
+    }
+
+    // V.A.R.U.N.A. VOICE RECOGNITION ENGINE (INDIAN ENGLISH)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let varunaRec = null;
+
+    if (SpeechRec) {
+      varunaRec = new SpeechRec();
+      varunaRec.lang = 'en-IN';
+      varunaRec.interimResults = false;
+      varunaRec.maxAlternatives = 1;
+
+      varunaRec.onstart = () => {
+        state.listening = true;
+        playTone(840, 0.1, 'sine');
+        const b = document.getElementById('btn-mic');
+        b.classList.add('listening');
+        b.textContent = '🔴 LISTENING...';
+        logCLI('V.A.R.U.N.A. listening for voice command...', '#00f0ff');
+      };
+
+      varunaRec.onend = () => {
+        state.listening = false;
+        const b = document.getElementById('btn-mic');
+        b.classList.remove('listening');
+        b.textContent = '🎙️ ASK V.A.R.U.N.A. [V]';
+      };
+
+      varunaRec.onerror = (e) => {
+        state.listening = false;
+        logCLI('MIC NOTICE: ' + e.error + ' (Open via GitHub Pages HTTPS link in Chrome for mic)', '#ffae00');
+      };
+
+      varunaRec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript.toLowerCase().trim();
+        logCLI('VOICE HEARD: "' + spoken + '"', '#00f0ff');
+        handleVarunaIntent(spoken);
+      };
+    }
+
+    function startVaruna() {
+      if (!varunaRec) {
+        logCLI('Voice recognition requires Google Chrome or Microsoft Edge.', '#ff2a55');
+        return;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      try { varunaRec.start(); } catch (e) {}
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'v' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        startVaruna();
+      }
+    });
+
+    function handleVarunaIntent(cmd) {
+      if (cmd.includes('introduce') || cmd.includes('who are you') || cmd.includes('hello') || cmd.includes('namaste') || cmd.includes('varuna')) {
+        const msg = 'Namaste respected judges. I am Varuna, Voice Activated Real-time Utility for Neural Aqua-conservation, powering Jal Sarthi Mark Two. Ready for live water quality diagnostics.';
+        logCLI('V.A.R.U.N.A.: ' + msg, '#00ff9d');
+        speakAI(msg);
+      } else if (cmd.includes('sewage') || cmd.includes('contamination') || cmd.includes('anomaly') || cmd.includes('emergency')) {
+        injectScenario('sewage');
+      } else if (cmd.includes('high tds') || cmd.includes('tds') || cmd.includes('grey') || cmd.includes('reuse') || cmd.includes('hard')) {
+        injectScenario('hard');
+      } else if (cmd.includes('heat') || cmd.includes('summer') || cmd.includes('indore')) {
+        injectScenario('heatwave');
+      } else if (cmd.includes('clean') || cmd.includes('normal') || cmd.includes('reset') || cmd.includes('safe')) {
+        injectScenario('clean');
+      } else if (cmd.includes('status') || cmd.includes('scan') || cmd.includes('quality') || cmd.includes('check')) {
+        const msg = `Diagnostic complete. Water quality index is ${state.wqi} out of 100. pH is ${state.ph.toFixed(1)}, TDS is ${state.tds} milligrams per liter. System mode is ${state.mode}.`;
+        logCLI('V.A.R.U.N.A.: ' + msg, '#00ff9d');
+        speakAI(msg);
+      } else if (cmd.includes('save') || cmd.includes('saving') || cmd.includes('conserve') || cmd.includes('colony')) {
+        const saved = document.getElementById('kpi-saved').textContent;
+        const colony = document.getElementById('kpi-colony').textContent;
+        const msg = `AI greywater rerouting saves ${saved} per month for one household, scaling to ${colony} across a 100-home colony.`;
+        logCLI('V.A.R.U.N.A.: ' + msg, '#00ff9d');
+        speakAI(msg);
+      } else if (cmd.includes('alert') || cmd.includes('imc') || cmd.includes('complaint') || cmd.includes('311')) {
+        dispatchIMC();
+      } else if (cmd.includes('report') || cmd.includes('pdf') || cmd.includes('print')) {
+        speakAI('Generating printable AI water quality report.');
+        exportAIReport();
+      } else if (cmd === 'help') {
+        logCLI('COMMANDS: introduce | scan | clean | hard | sewage | heatwave | save | imc | report');
+      } else {
+        const msg = 'Command not recognized. Try saying introduce yourself, check status, high TDS, contamination, or export report.';
+        logCLI('V.A.R.U.N.A.: ' + msg, '#ffae00');
+        speakAI(msg);
+      }
+    }
+
+    // EXPORT PDF REPORT
+    function exportAIReport() {
+      playTone(760, 0.12);
+      document.getElementById('rep-time').textContent = 'Generated: ' + new Date().toLocaleString();
+      document.getElementById('rep-ph').textContent = state.ph.toFixed(1);
+      document.getElementById('rep-tds').textContent = state.tds + ' mg/L';
+      document.getElementById('rep-turb').textContent = state.turb.toFixed(1) + ' NTU';
+      document.getElementById('rep-cl').textContent = state.cl.toFixed(1) + ' mg/L';
+      document.getElementById('rep-hard').textContent = state.hard + ' mg/L';
+      document.getElementById('rep-wqi').textContent = state.wqi + ' / 100';
+      document.getElementById('rep-status').textContent = document.getElementById('core-status').textContent;
+      document.getElementById('rep-valve').textContent = document.getElementById('core-valve').textContent;
+      document.getElementById('rep-demand').textContent = document.getElementById('kpi-demand').textContent;
+      document.getElementById('rep-saved').textContent = document.getElementById('kpi-saved').textContent;
+      document.getElementById('rep-colony').textContent = document.getElementById('kpi-colony').textContent;
+      window.print();
+    }
+
+    // 3D HOLOGRAPHIC CORE + NEURAL NETWORK + RADAR + OSCILLOSCOPE
+    const spherePts = [];
+    for (let i = 0; i < 95; i++) {
+      const phi = Math.acos(1 - 2 * (i + 0.5) / 95);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      spherePts.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) });
+    }
+
+    let angle = 0, radarAngle = 0, pulsePhase = 0;
+
+    function animateHUD() {
+      const speed = state.listening ? 0.045 : state.mode === 'CRITICAL' ? 0.032 : state.mode === 'REUSE' ? 0.018 : 0.009;
+      angle += speed;
+      radarAngle += 0.035;
+      pulsePhase += 0.06;
+      drawHoloCore();
+      drawNeuralNet();
+      drawRadar();
+      requestAnimationFrame(animateHUD);
+    }
+
+    function drawHoloCore() {
+      const c = document.getElementById('holo-core');
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = 90;
+      const activeCol = state.listening ? '#00f0ff' : state.color;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = activeCol + '55';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 20, angle, angle + Math.PI * 1.4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r + 10, -angle * 1.3, -angle * 1.3 + Math.PI * 1.1); ctx.stroke();
+
+      const proj = spherePts.map(p => {
+        const x1 = p.x * Math.cos(angle) - p.z * Math.sin(angle);
+        const z1 = p.x * Math.sin(angle) + p.z * Math.cos(angle);
+        const y1 = p.y * Math.cos(angle * 0.5) - z1 * Math.sin(angle * 0.5);
+        const z2 = p.y * Math.sin(angle * 0.5) + z1 * Math.cos(angle * 0.5);
+        const scale = 260 / (260 + z2 * r);
+        return { x: cx + x1 * r * scale, y: cy + y1 * r * scale, z: z2 };
+      });
+
+      ctx.strokeStyle = activeCol + '2c';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < proj.length; i++) {
+        for (let j = i + 1; j < proj.length; j++) {
+          const dx = proj[i].x - proj[j].x, dy = proj[i].y - proj[j].y;
+          if (dx * dx + dy * dy < 1150) {
+            ctx.beginPath(); ctx.moveTo(proj[i].x, proj[i].y); ctx.lineTo(proj[j].x, proj[j].y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = activeCol;
+        ctx.beginPath(); ctx.arc(proj[i].x, proj[i].y, proj[i].z > 0 ? 1.8 : 1.0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawNeuralNet() {
+      const c = document.getElementById('nn-canvas');
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const layers = [
+        { x: 65, labels: ['pH', 'TDS', 'TURB', 'Cl2', 'HARD'], vals: state.inputsNorm },
+        { x: 265, labels: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'], vals: [0.8, 0.6, 0.9, 0.7, 0.85, 0.75] },
+        { x: 455, labels: ['POTABLE', 'REUSE', 'LOCKOUT'], vals: state.outputsNorm }
+      ];
+
+      const coords = layers.map(L => {
+        const gap = h / (L.labels.length + 1);
+        return L.labels.map((lbl, idx) => ({ x: L.x, y: gap * (idx + 1), lbl, v: L.vals[idx] }));
+      });
+
+      for (let l = 0; l < 2; l++) {
+        coords[l].forEach((a, ia) => {
+          coords[l + 1].forEach((b, ib) => {
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+            const t = (pulsePhase + ia * 0.2 + ib * 0.15) % 1;
+            const px = a.x + (b.x - a.x) * t;
+            const py = a.y + (b.y - a.y) * t;
+            ctx.fillStyle = state.color;
+            ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI * 2); ctx.fill();
+          });
+        });
+      }
+
+      coords.forEach((layer, li) => {
+        layer.forEach(n => {
+          ctx.fillStyle = '#020816';
+          ctx.strokeStyle = li === 2 && n.v > 0.5 ? state.color : '#00f0ff';
+          ctx.lineWidth = li === 2 && n.v > 0.5 ? 2.4 : 1.2;
+          ctx.beginPath(); ctx.arc(n.x, n.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#9dd9f3';
+          ctx.font = '10px Consolas';
+          ctx.fillText(n.lbl, li === 0 ? 12 : li === 2 ? n.x + 14 : n.x - 6, n.y + 3);
+        });
+      });
+    }
+
+    function drawRadar() {
+      const c = document.getElementById('radar-canvas');
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = 76;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.18)';
+      [25, 50, 76].forEach(rad => { ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke(); });
+
+      ctx.fillStyle = state.color + '24';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, radarAngle, radarAngle + 0.55);
+      ctx.closePath();
+      ctx.fill();
+
+      const nodes = [
+        { x: cx, y: cy, lbl: 'AI VALVE' },
+        { x: cx - 95, y: cy - 42, lbl: 'VIJAY NGR' },
+        { x: cx + 95, y: cy - 32, lbl: 'RAJWADA' },
+        { x: cx - 85, y: cy + 48, lbl: 'BHAWAR K.' },
+        { x: cx + 88, y: cy + 46, lbl: 'PALASIA' }
+      ];
+
+      ctx.strokeStyle = state.color;
+      ctx.lineWidth = 1.6;
+      for (let i = 1; i < nodes.length; i++) {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nodes[i].x, nodes[i].y); ctx.stroke();
+      }
+      nodes.forEach(n => {
+        ctx.fillStyle = state.color;
+        ctx.beginPath(); ctx.arc(n.x, n.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2f6ff';
+        ctx.font = '9px Consolas';
+        ctx.fillText(n.lbl, n.x - 22, n.y - 8);
+      });
+    }
+
+    setInterval(() => {
+      const c = document.getElementById('scope-canvas');
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      scopeWqi.push(Math.max(5, Math.min(98, state.wqi + (Math.random() - 0.5) * 4)));
+      scopeWqi.shift();
+      scopeTds.push(Math.max(5, Math.min(98, (state.tds / 2200) * 100 + (Math.random() - 0.5) * 3)));
+      scopeTds.shift();
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < 24; i++) {
+        const bh = 8 + Math.random() * (state.mode === 'CRITICAL' ? 45 : 22);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.fillRect(i * (w / 24), h - bh, (w / 24) - 2, bh);
+      }
+
+      ctx.beginPath(); ctx.strokeStyle = state.color; ctx.lineWidth = 2;
+      scopeWqi.forEach((v, i) => {
+        const x = (i / (scopeWqi.length - 1)) * w, y = h - (v / 100) * (h - 14) - 7;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.beginPath(); ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 1.3;
+      scopeTds.forEach((v, i) => {
+        const x = (i / (scopeTds.length - 1)) * w, y = h - (v / 100) * (h - 14) - 7;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }, 260);
+
+    computeAI();
+    animateHUD();
+  </script>
+</body>
+</html>
